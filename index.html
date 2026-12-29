@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<style>
+  :root{
+    --bg:#0e0f12; --panel:#16181d; --line:#262932;
+    --text:#e8e6e1; --muted:#8b8f99; --gold:#c9a96a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%,#1b1d24,var(--bg));
+    color:var(--text);font-family:"Inter",system-ui,sans-serif;
+    min-height:100vh;padding:32px;
+  }
+  h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+  header{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+  header h1{font-size:2.2rem;letter-spacing:.5px}
+  header h1 span{color:var(--gold)}
+  #date{color:var(--muted);font-size:1rem;letter-spacing:.12em;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h2{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:18px;font-family:inherit;font-weight:600}
+  .clock{grid-column:span 4;display:flex;flex-direction:column;align-items:center}
+  .weather{grid-column:span 4}
+  .gym{grid-column:span 4}
+  .tasks{grid-column:span 7}
+  .pillars{grid-column:span 5;display:flex;flex-direction:column;gap:14px}
+  .quote{grid-column:span 12;text-align:center;padding:28px}
+  @media (max-width:900px){.clock,.weather,.gym,.tasks,.pillars{grid-column:span 12}}
+
+  /* Clock */
+  svg{width:100%;max-width:260px}
+  .face{fill:#111318;stroke:var(--gold);stroke-width:1.5}
+  .tick{stroke:var(--muted);stroke-width:1}
+  .tick.major{stroke:var(--gold);stroke-width:2}
+  .hand{stroke-linecap:round}
+  #digital{margin-top:12px;color:var(--muted);letter-spacing:.15em;font-size:.9rem}
+
+  /* Weather */
+  #temp{font-size:3.4rem;font-family:Georgia,serif}
+  #cond{color:var(--muted);margin-bottom:12px}
+  .wrow{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .wrow b{color:var(--text);font-weight:500}
+
+  /* Tasks */
+  .add{display:flex;gap:10px;margin-bottom:14px}
+  input[type=text]{flex:1;background:#0f1115;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;color:var(--text);font-size:1rem}
+  input[type=text]:focus{outline:none;border-color:var(--gold)}
+  button{background:var(--gold);color:#14110a;border:0;border-radius:10px;padding:0 18px;
+    font-weight:600;cursor:pointer;font-size:1rem}
+  ul{list-style:none}
+  li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:1.05rem}
+  li input{width:22px;height:22px;accent-color:var(--gold)}
+  li.done span{text-decoration:line-through;color:var(--muted)}
+  li .x{margin-left:auto;background:none;color:var(--muted);padding:0 8px;font-size:1.2rem}
+
+  /* Gym */
+  .days{display:flex;gap:8px;justify-content:space-between}
+  .day{flex:1;text-align:center;padding:14px 0;border:1px solid var(--line);border-radius:10px;
+    cursor:pointer;color:var(--muted);font-size:.85rem;user-select:none}
+  .day.on{background:var(--gold);color:#14110a;font-weight:600;border-color:var(--gold)}
+  #streak{margin-top:16px;color:var(--muted)}
+  #streak b{color:var(--text);font-size:1.4rem;font-family:Georgia,serif}
+
+  /* Pillars */
+  .pillar{border-left:2px solid var(--gold);padding-left:14px}
+  .pillar h3{font-family:Georgia,serif;font-weight:400;font-size:1.2rem;margin-bottom:4px}
+  .pillar p{color:var(--muted);font-size:.95rem;outline:none}
+  .quote p{font-family:Georgia,serif;font-size:1.3rem;font-style:italic}
+  .quote small{display:block;margin-top:8px;color:var(--muted);letter-spacing:.15em}
+
+  /* Watchlist */
+  .watch{grid-column:span 12}
+  .wcols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media (max-width:900px){.wcols{grid-template-columns:1fr}}
+  .wcols h3{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+    font-weight:500;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .wcols h3 a{color:var(--gold);cursor:pointer;text-transform:none;letter-spacing:0;font-size:.8rem}
+  .wadd{margin-bottom:8px}
+  .wadd input{padding:9px 12px;font-size:.9rem;text-transform:uppercase}
+  .wadd button{padding:0 14px}
+  .wl{display:flex;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
+  .wl .sym{font-weight:600;width:80px;letter-spacing:.05em}
+  .wl .px{margin-left:auto;font-family:Georgia,serif;font-size:1.1rem}
+  .wl .chg{width:84px;text-align:right;font-size:.9rem}
+  .up{color:#6fbf8b}.down{color:#d97b7b}
+  .wl .rm{background:none;color:var(--muted);padding:0 0 0 10px;font-size:1.1rem}
+  .wnote{color:var(--muted);font-size:.85rem;padding:10px 2px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="greeting">Good morning<span>.</span></h1>
+  <div id="date"></div>
+</header>
+
+<main class="grid">
+
+  <section class="card clock">
+    <h2>Time</h2>
+    <svg viewBox="0 0 200 200">
+      <circle class="face" cx="100" cy="100" r="96"/>
+      <g id="ticks"></g>
+      <line id="hh" class="hand" x1="100" y1="100" x2="100" y2="55" stroke="#e8e6e1" stroke-width="5"/>
+      <line id="mh" class="hand" x1="100" y1="100" x2="100" y2="35" stroke="#e8e6e1" stroke-width="3"/>
+      <line id="sh" class="hand" x1="100" y1="110" x2="100" y2="25" stroke="#c9a96a" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="4" fill="#c9a96a"/>
+    </svg>
+    <div id="digital"></div>
+  </section>
+
+  <section class="card weather">
+    <h2>Weather</h2>
+    <div id="temp">--°</div>
+    <div id="cond">Loading…</div>
+    <div class="wrow"><span>Feels like</span><b id="feels">--</b></div>
+    <div class="wrow"><span>High / Low</span><b id="hilo">--</b></div>
+    <div class="wrow"><span>Wind</span><b id="wind">--</b></div>
+    <div class="wrow"><span>Location</span><b id="loc">--</b></div>
+  </section>
+
+  <section class="card gym">
+    <h2>Training This Week</h2>
+    <div class="days" id="days"></div>
+    <div id="streak"><b id="count">0</b> / 7 sessions</div>
+  </section>
+
+  <section class="card tasks">
+    <h2>Today's Priorities</h2>
+    <form class="add" id="form">
+      <input type="text" id="newTask" placeholder="Add a priority…" autocomplete="off">
+      <button>Add</button>
+    </form>
+    <ul id="list"></ul>
+  </section>
+
+  <section class="card pillars">
+    <h2>Focus</h2>
+    <div class="pillar"><h3>Build</h3><p contenteditable data-k="p1">Ship the next milestone for my venture.</p></div>
+    <div class="pillar"><h3>Invest</h3><p contenteditable data-k="p2">Review portfolio and read one thesis or filing.</p></div>
+    <div class="pillar"><h3>Train</h3><p contenteditable data-k="p3">Progressive overload. Sleep. Recover.</p></div>
+  </section>
+
+  <section class="card watch">
+    <h2>Watchlist</h2>
+    <div class="wcols">
+      <div>
+        <h3>Stocks <a id="keyBtn">Set API key</a></h3>
+        <form class="add wadd" id="sForm">
+          <input type="text" id="sIn" placeholder="Ticker, e.g. AAPL" autocomplete="off">
+          <button>Add</button>
+        </form>
+        <div id="sList"></div>
+      </div>
+      <div>
+        <h3>Crypto</h3>
+        <form class="add wadd" id="cForm">
+          <input type="text" id="cIn" placeholder="CoinGecko id, e.g. bitcoin" autocomplete="off">
+          <button>Add</button>
+        </form>
+        <div id="cList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card quote">
+    <p>“Discipline is the bridge between goals and accomplishment.”</p>
+    <small>JIM ROHN</small>
+  </section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- Clock ---------- */
+const ticks = $('ticks');
+for(let i=0;i<60;i++){
+  const major = i%5===0, a = i*6*Math.PI/180;
+  const r1 = major?80:86, r2 = 92;
+  const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',100+r1*Math.sin(a)); l.setAttribute('y1',100-r1*Math.cos(a));
+  l.setAttribute('x2',100+r2*Math.sin(a)); l.setAttribute('y2',100-r2*Math.cos(a));
+  l.setAttribute('class','tick'+(major?' major':''));
+  ticks.appendChild(l);
+}
+function tick(){
+  const d = new Date();
+  const s = d.getSeconds()+d.getMilliseconds()/1000;
+  const m = d.getMinutes()+s/60, h = (d.getHours()%12)+m/60;
+  $('sh').setAttribute('transform',`rotate(${s*6} 100 100)`);
+  $('mh').setAttribute('transform',`rotate(${m*6} 100 100)`);
+  $('hh').setAttribute('transform',`rotate(${h*30} 100 100)`);
+  $('digital').textContent = d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('date').textContent = d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+  const hr = d.getHours();
+  $('greeting').innerHTML = (hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'<span>.</span>';
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* ---------- Weather (Open-Meteo, no key) ---------- */
+const codes = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',
+  51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',
+  71:'Light snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Heavy showers',
+  95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+async function weather(lat,lon,label){
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
+    `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m`+
+    `&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit`+
+    `&wind_speed_unit=mph&timezone=auto`;
+  try{
+    const r = await (await fetch(url)).json(), c = r.current, d = r.daily;
+    $('temp').textContent = Math.round(c.temperature_2m)+'°';
+    $('cond').textContent = codes[c.weather_code]||'—';
+    $('feels').textContent = Math.round(c.apparent_temperature)+'°';
+    $('hilo').textContent = Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°';
+    $('wind').textContent = Math.round(c.wind_speed_10m)+' mph';
+    $('loc').textContent = label;
+  }catch(e){ $('cond').textContent='Weather unavailable'; }
+}
+const NYC=[40.71,-74.01,'New York'];
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    p=>weather(p.coords.latitude,p.coords.longitude,'Your location'),
+    ()=>weather(...NYC), {timeout:6000});
+} else weather(...NYC);
+setInterval(()=>navigator.geolocation?.getCurrentPosition(
+  p=>weather(p.coords.latitude,p.coords.longitude,'Your location'),()=>weather(...NYC)),1800000);
+
+/* ---------- Tasks ---------- */
+let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+function saveT(){localStorage.setItem('tasks',JSON.stringify(tasks));renderT()}
+function renderT(){
+  $('list').innerHTML='';
+  tasks.forEach((t,i)=>{
+    const li=document.createElement('li'); if(t.done)li.className='done';
+    li.innerHTML=`<input type="checkbox" ${t.done?'checked':''}><span></span><button class="x">×</button>`;
+    li.querySelector('span').textContent=t.text;
+    li.querySelector('input').onchange=()=>{tasks[i].done=!tasks[i].done;saveT()};
+    li.querySelector('.x').onclick=()=>{tasks.splice(i,1);saveT()};
+    $('list').appendChild(li);
+  });
+}
+$('form').onsubmit=e=>{e.preventDefault();const v=$('newTask').value.trim();
+  if(v){tasks.push({text:v,done:false});$('newTask').value='';saveT()}};
+renderT();
+
+/* ---------- Gym tracker (resets each week) ---------- */
+function weekKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toDateString()}
+let gym=JSON.parse(localStorage.getItem('gym')||'{}');
+if(gym.week!==weekKey()) gym={week:weekKey(),days:[0,0,0,0,0,0,0]};
+function renderG(){
+  $('days').innerHTML='';
+  ['M','T','W','T','F','S','S'].forEach((n,i)=>{
+    const el=document.createElement('div');el.className='day'+(gym.days[i]?' on':'');el.textContent=n;
+    el.onclick=()=>{gym.days[i]^=1;localStorage.setItem('gym',JSON.stringify(gym));renderG()};
+    $('days').appendChild(el);
+  });
+  $('count').textContent=gym.days.reduce((a,b)=>a+b,0);
+}
+renderG();
+
+/* ---------- Editable focus text ---------- */
+document.querySelectorAll('[data-k]').forEach(p=>{
+  const k=p.dataset.k, s=localStorage.getItem(k); if(s)p.textContent=s;
+  p.addEventListener('input',()=>localStorage.setItem(k,p.textContent));
+});
+
+/* ---------- Watchlist ---------- */
+const load=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+let stocks=load('stocks',['AAPL','MSFT','NVDA','SPY']);
+let coins=load('coins',['bitcoin','ethereum','solana']);
+const fmt=n=>n>=1?n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):n.toPrecision(3);
+const row=(name,px,pct,onRm)=>{
+  const d=document.createElement('div');d.className='wl';
+  const cls=pct>=0?'up':'down';
+  d.innerHTML=`<span class="sym"></span><span class="px">${px==null?'--':'$'+fmt(px)}</span>`+
+    `<span class="chg ${cls}">${pct==null?'':(pct>=0?'+':'')+pct.toFixed(2)+'%'}</span><button class="rm">×</button>`;
+  d.querySelector('.sym').textContent=name;
+  d.querySelector('.rm').onclick=onRm;return d;
+};
+
+async function loadCoins(){
+  const box=$('cList');
+  if(!coins.length){box.innerHTML='<div class="wnote">No coins yet.</div>';return}
+  try{
+    const r=await(await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+
+      coins.join(',')+'&vs_currencies=usd&include_24hr_change=true')).json();
+    box.innerHTML='';
+    coins.forEach(id=>{
+      const v=r[id];
+      box.appendChild(row(id.toUpperCase().slice(0,10),v?.usd??null,v?.usd_24h_change??null,
+        ()=>{coins=coins.filter(c=>c!==id);localStorage.setItem('coins',JSON.stringify(coins));loadCoins()}));
+    });
+  }catch(e){box.innerHTML='<div class="wnote">Crypto prices unavailable.</div>'}
+}
+
+async function loadStocks(){
+  const box=$('sList'), key=localStorage.getItem('fhKey');
+  if(!key){box.innerHTML='<div class="wnote">Add a free Finnhub API key (finnhub.io) to show stock prices.</div>';return}
+  box.innerHTML='';
+  for(const s of stocks){
+    let px=null,pct=null;
+    try{
+      const q=await(await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${key}`)).json();
+      if(q.c){px=q.c;pct=q.dp}
+    }catch(e){}
+    box.appendChild(row(s,px,pct,()=>{stocks=stocks.filter(x=>x!==s);
+      localStorage.setItem('stocks',JSON.stringify(stocks));loadStocks()}));
+  }
+}
+
+$('keyBtn').onclick=()=>{
+  const k=prompt('Paste your Finnhub API key:');
+  if(k){localStorage.setItem('fhKey',k.trim());loadStocks()}
+};
+$('sForm').onsubmit=e=>{e.preventDefault();const v=$('sIn').value.trim().toUpperCase();
+  if(v&&!stocks.includes(v)){stocks.push(v);localStorage.setItem('stocks',JSON.stringify(stocks))}
+  $('sIn').value='';loadStocks()};
+$('cForm').onsubmit=e=>{e.preventDefault();const v=$('cIn').value.trim().toLowerCase();
+  if(v&&!coins.includes(v)){coins.push(v);localStorage.setItem('coins',JSON.stringify(coins))}
+  $('cIn').value='';loadCoins()};
+
+loadCoins();loadStocks();
+setInterval(()=>{loadCoins();loadStocks()},120000);
+</script>
+</body>
+</html>
